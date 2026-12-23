@@ -6,7 +6,8 @@ export const DefaultMessage = "should not throw error";
  * @param {Function} actual - Function invoked with no arguments.
  * @param {string} [message="should not throw error"] - Reported on pass or fail.
  * @param {string} [operator="doesnotthrow"] - Operator name in TAP diagnostics.
- * @returns {Promise<string|TestError>} `message` if it returned normally; a TestError if it threw.
+ * @returns {Promise<string|TestError>} `message` if it returned normally; a TestError
+ *   (whose `error` diagnostic is what was thrown) if it threw.
  */
 export default async (
   actual,
@@ -16,7 +17,7 @@ export default async (
   try {
     await actual();
     return message;
-  } catch {
-    return new TestError(message, { actual, operator });
+  } catch (error) {
+    return new TestError(message, { actual, error, operator });
   }
 };

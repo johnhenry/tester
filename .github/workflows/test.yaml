@@ -8,8 +8,9 @@ jobs:
   test:
     uses: johnhenry/workflows/.github/workflows/ci.yml@v1
     with:
-      node-versions: '["20", "22", "24"]'
+      node-versions: '["20", "22", "24", "26"]'
       os: '["ubuntu-latest"]'
       gate-commands: |
         npm test
         npm run examples
+        npm run typecheck

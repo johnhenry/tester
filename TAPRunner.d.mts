@@ -16,7 +16,9 @@ export type TestFunction = (
 /**
  * Escape text so it's safe to interpolate into a single TAP result/comment
  * line: escapes backslashes, `#`, and embedded newlines.
- * @param text - Value to escape (coerced to a string).
+ * @param text - Value to escape (coerced to a string; a value that cannot
+ *   be coerced, such as `Object.create(null)`, becomes its `[object Type]`
+ *   tag instead of throwing).
  */
 export declare function escapeTapText(text: unknown): string;
 
@@ -35,6 +37,8 @@ export declare function TAPResultTitle(title: string): string;
 /**
  * Format a failing result as a `not ok N - message` line followed by an
  * indented diagnostic block built from the TestError's key-value pairs.
+ * Array and plain-object values (also Map, Set) are written as JSON; other
+ * values as their string form.
  * @param output - The failing result.
  * @param index - 1-based assertion index.
  */
@@ -91,7 +95,9 @@ export declare function run(
  * @param test - Yields assertion results.
  * @param title - Printed before results when non-empty.
  * @param log - Sink for output lines. Default: `console.log`.
- * @param logError - Sink for unformatted TestErrors. Default: `console.error`.
+ * @param logError - Currently unused: failures are formatted as `not ok`
+ *   lines and sent to `log`. Kept so the position of `logVersion` does not
+ *   change.
  * @param logVersion - Print the `TAP version 13` header. Default: `true`.
  * @returns `true` when no assertion failed.
  */
