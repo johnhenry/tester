@@ -161,7 +161,8 @@ export declare function throws(
 
 /**
  * Assert that calling a function does not throw (or reject — the call is
- * awaited, so async functions work too).
+ * awaited, so async functions work too). On failure the TestError's `error`
+ * diagnostic is what was thrown.
  * @param actual - Function invoked with no arguments.
  * @param message - Reported on pass or fail. Default: "should not throw error".
  * @param operator - Operator name in TAP diagnostics. Default: "doesnotthrow".

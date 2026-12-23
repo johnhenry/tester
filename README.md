@@ -55,7 +55,7 @@ or
 import directly from website:
 
 ```javascript
-import quiz from "https://cdn.jsdelivr.net/npm/@johnhenry/tester@0.0.1/index.mjs";
+import tester from "https://cdn.jsdelivr.net/npm/@johnhenry/tester@0.0.1/index.mjs";
 ```
 
 ## TypeScript
@@ -75,24 +75,33 @@ and exit-code behavior. Run them all with `npm run examples`.
 
 Tester's API consists of two main components:
 
-- The "quiz" function acts on a group of assertions.
+- The `tester` function acts on a group of assertions.
 - The assertions themselves, which return errors if a given condition is not satisfied.
 
-### Quiz
+### tester
 
-The quiz function is the default export.
+The `tester` function is the default export.
 
-It takes as its only argument a [possibly asynchronous] generator. We call this a "test".
+It takes a [possibly asynchronous] generator function. We call this a "test".
 
 Results of assertions are yielded from within the body of a test.
 
 ```javascript
-import quiz from "@johnhenry/tester";
-quiz(function* () {
+import tester from "@johnhenry/tester";
+tester(function* () {
   yield /*some assertion result*/;
   yield /*some other assertion result*/;
 });
 ```
+
+A title may come first, and a `primaryTest` flag may follow the test:
+`tester(title, test, primaryTest)` or `tester(test, primaryTest)`. Pass
+`false` as `primaryTest` to leave out the `TAP version 13` line, so that a
+file with several test groups prints it once.
+
+`tester` returns a promise of `true` when no assertion failed and `false`
+otherwise. On failure it also sets `process.exitCode = 1` where `process`
+exists.
 
 ### Assertions
 
@@ -101,9 +110,9 @@ The named exports are assertions.
 Call them within a test and yield their results.
 
 ```javascript
-import quiz, { ok, notok } from "@johnhenry/tester";
+import tester, { ok, notok } from "@johnhenry/tester";
 
-quiz(function* () {
+tester(function* () {
   yield ok(true);
   yield notok(false);
 });
@@ -126,20 +135,30 @@ Besides ok and notok, a number of assertions are included:
 - throws -- test passes if and only if the given function THROWS AN ERROR when called
 - doesnotthrow -- test passes if and only if the given function DOES NOT THROW AN ERROR when called
 
+`throws`, `doesnotthrow`, `subtestpass` and `subtestfail` return a promise.
+Yield it like any other result: the runner awaits what a test yields. For
+`throws` and `doesnotthrow` the function's result is awaited too, so a
+rejected promise counts as a throw. A failing
+`doesnotthrow` reports the error that was thrown as its `error` diagnostic.
+
 ### plan
 
-When using the run function, the first argument passed to given generator is a function.
+The first argument passed to a test (by `tester`, `print` and `run` alike) is a function.
 We'll call it "plan", but you can name it anything you like ("expect", "assertions", etc.)
-When _plan_ is called with an integer, it dictates the number of expected assertions in a given test function.
+When _plan_ is called with an integer, it declares the number of expected assertions in a given test function,
+and the plan line (`1..n`) is printed before the first result instead of after the last.
+Calling it twice throws.
 
 ```javascript
-import quiz, { ok } from "@johnhenry/tester";
+import tester, { ok } from "@johnhenry/tester";
 
-quiz(function* (plan) {
+tester(function* (plan) {
   plan(1);
   yield ok(true);
 });
 ```
+
+The count is not checked: see [Limitations](#limitations).
 
 ## Adding a new assertion
 
@@ -195,7 +214,13 @@ Run `node examples/03-deepdeepequal.mjs` to see it work for real, or
 The test error is constructed with two items:
 
 - An expected message.
-- An object whose key-value pairs are displayed as part of TAP output.
+- An object whose key-value pairs are displayed as part of TAP output
+  (default `{}`). It is kept as `.val`, and iterating a TestError yields its
+  `[key, value]` pairs.
+
+`TestError` is the default export of `@johnhenry/tester/testerror`. In the
+diagnostic block, arrays and plain objects (also Map and Set) are written as
+JSON and other values as their string form.
 
 ## TAPRunner, print, run
 
@@ -205,3 +230,40 @@ both of which rely on "run" to execute underlying code.
 
 When called with a single argument (a test),
 "run" yields only the results of the test (string or Error) without additional processing.
+
+Both are exported from `@johnhenry/tester/TAPRunner`:
+
+- `run(test, title, resultPass, resultFail, resultCounts, resultRange)` is an
+  async generator. The optional functions format a pass, a failure, the
+  counts and the plan line; `title`, when given, is yielded first, unchanged.
+- `print(test, title, log, logError, logVersion)` runs `run` with the TAP
+  formatters and passes each line to `log` (default `console.log`).
+  `logError` is currently unused. `logVersion` (default `true`) prints the
+  `TAP version 13` line. Calls are queued, so two calls that overlap do not
+  mix their output.
+- The formatters `TAPResultPass`, `TAPResultFail`, `TAPResultCounts`,
+  `TAPResultRange` and `TAPResultTitle`, and `escapeTapText`, which
+  backslash-escapes `\`, `#` and line breaks. `print` escapes titles,
+  messages and diagnostics with it.
+
+## unique
+
+`@johnhenry/tester/unique` exports `unique(kind, prefix)`, an infinite
+generator of values for use as test data: numbers from 0 by default,
+`"string"` (`"<prefix>:0"`, `"<prefix>:1"`, ...), `"bigint"` or `"symbol"`.
+Values are unique within one generator, not across generators: each call
+starts again at 0, and `"symbol"` uses `Symbol.for`, so two generators with
+the same prefix yield the same symbols.
+
+## Limitations
+
+- `plan(n)` is not enforced. A test that yields more or fewer results than
+  planned still passes, and a test that yields nothing prints `1..0`
+  whatever was planned.
+- Do not call `tester` (or `print`) from inside a running test: the inner
+  call waits for the outer one to finish and neither does (Node then exits
+  with code 13 if the outer call was awaited at the top level). Use `subtestpass` / `subtestfail` for a test
+  within a test.
+- There are no `# SKIP` or `# TODO` directives; a `#` in a message is escaped.
+- `deepequal` does not look inside a Map or Set and overflows the stack on a
+  circular value. Use `deepdeepequal` for those.

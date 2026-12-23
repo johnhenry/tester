@@ -11,18 +11,71 @@ remain on npm for existing consumers.
 
 ## [Unreleased]
 
-### Added
+### Fixed
 
-- JSDoc on the public API (default export, all assertions, `TestError`,
-  `TAPRunner` exports).
-- Runnable, self-checking examples in `examples/` (`npm run examples`),
-  also run in CI.
-- This changelog.
+- `deepdeepequal` no longer passes two Sets of the same size when one
+  member of the expected Set matches several members of the actual one,
+  e.g. `new Set([{ a: 1 }, { a: 1 }])` against
+  `new Set([{ a: 1 }, { a: 2 }])`. Each member is now matched once.
+- `deepdeepequal` no longer remembers a comparison that failed. While
+  matching Set members it compares pairs that are expected to differ; such
+  a pair was left marked as "being compared", so meeting the same two
+  objects again (elsewhere in the same structure) reported them as equal.
+- `tester(test, primaryTest)` (no title) now works as its type declaration
+  says: `tester(test, false)` leaves out the `TAP version 13` line. Before,
+  `false` was ignored, and `tester(test, true)` rejected with a TypeError
+  after printing the test's source as its title.
+- A failing assertion on an unusual value is now reported as `not ok`
+  instead of throwing out of the assertion or out of the run:
+  - `deepequal` on BigInt values or on a circular object (the diagnostics
+    show `"1n"` and `"[Circular]"`);
+  - `deepequal` and `deepdeepequal` on objects with no prototype
+    (`Object.create(null)`), which are now compared by their keys;
+  - any failure whose diagnostic value cannot be converted to a string,
+    such as `equal(Object.create(null), 1)`. `escapeTapText` falls back to
+    the value's `[object Type]` tag.
+
+### Changed
+
+- Diagnostic blocks show the contents of arrays and plain objects (also Map
+  and Set) as JSON. `equal({ a: 1 }, { a: 2 })` used to print
+  `actual: [object Object]`; it now prints `actual: {"a":1}`. Values with
+  their own string form (Error, Date, functions, primitives) are unchanged.
+- A failing `doesnotthrow` includes the thrown error as an `error`
+  diagnostic.
+- `deepdeepequal` diagnostics show nested BigInt values and mark circular
+  references as `"[Circular]"` instead of falling back to
+  `[object Object]`.
+- CI tests Node 26 (the `engines` floor) as well as 20, 22 and 24, and runs
+  `npm run typecheck`.
+
+### Documentation
+
+- The README calls the default export `tester` (it said "quiz"), describes
+  `primaryTest`, `TAPRunner`, `unique` and `TestError`, and has a
+  Limitations section: `plan(n)` is not enforced, and `tester` cannot be
+  called from inside a running test.
+- `print`'s `logError` parameter is documented as unused (failures have
+  always gone to `log` as `not ok` lines).
+- `unique`'s declaration says that values are unique per generator and that
+  `"symbol"` uses `Symbol.for`.
+
+### Removed
+
+- `index.html`, a generated copy of an old README (it still said
+  `@johnhenry/tester@0.0.0`). `test.html` remains as the browser entry
+  point for the suite. Not part of the published package.
+- `scripts/npm-publish-if-new.mjs`, unused since publishing moved to the
+  shared `johnhenry/workflows` workflow. Not part of the published package.
 
 ## [0.0.1] - 2026-09-26
 
 ### Added
 
+- JSDoc on the public API (default export, all assertions, `TestError`,
+  `TAPRunner` exports).
+- Runnable, self-checking examples in `examples/` (`npm run examples`),
+  also run in CI. (In the repository only; not in the npm package.)
 - Hand-written TypeScript declarations (`.d.mts`) for every `exports`
   subpath (`.`, `./TAPRunner`, `./assertions`, `./unique`, `./testerror`),
   with a `types` condition added ahead of `default` in each. Previously no

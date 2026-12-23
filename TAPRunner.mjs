@@ -1,5 +1,6 @@
 const TAP_VERSION = 13;
 import TestError from "./testerror.mjs";
+import { safeString, safeStringify } from "./assertions/safestringify.mjs";
 
 /**
  * Escape text so it's safe to interpolate into a single TAP result/comment
@@ -12,11 +13,13 @@ import TestError from "./testerror.mjs";
  *
  * Backslashes are escaped first so the `\#`/`\n` escapes introduced here
  * can't themselves be misread as pre-existing escapes in the input.
- * @param {*} text - Value to escape (coerced to a string).
+ * @param {*} text - Value to escape (coerced to a string; a value that
+ *   cannot be coerced, such as `Object.create(null)`, becomes its
+ *   `[object Type]` tag instead of throwing).
  * @returns {string}
  */
 export const escapeTapText = function (text) {
-  return String(text)
+  return safeString(text)
     .replace(/\\/g, "\\\\")
     .replace(/#/g, "\\#")
     .replace(/\r\n|\r|\n/g, "\\n");
@@ -40,9 +43,25 @@ export const TAPResultRange = function (num) {
 export const TAPResultTitle = function (title) {
   return `# ${escapeTapText(title)}`;
 };
+// A diagnostic value as text. Arrays, and objects whose string form would
+// only be the generic `[object Type]` tag (plain objects, Map, Set, objects
+// with no prototype), are shown as JSON so their contents are visible;
+// everything else (primitives, functions, Error, Date, ...) keeps its own
+// string form.
+const diagnosticText = (value) =>
+  value !== null &&
+  typeof value === "object" &&
+  (Array.isArray(value) ||
+    typeof value.toString !== "function" ||
+    value.toString === Object.prototype.toString)
+    ? safeStringify(value)
+    : safeString(value);
+
 /**
  * Format a failing result as a `not ok N - message` line followed by an
  * indented diagnostic block built from the TestError's key-value pairs.
+ * Array and plain-object values (also Map, Set) are written as JSON; other
+ * values as their string form.
  * @param {import("./testerror.mjs").default} output - The failing result.
  * @param {number} index - 1-based assertion index.
  * @returns {string}
@@ -53,7 +72,7 @@ export const TAPResultFail = function (output, index) {
   result.push(`not ok ${index} - ${escapeTapText(message)}`);
   result.push(`  ---`);
   for (const [key, value] of output) {
-    result.push(`    ${escapeTapText(key)}: ${escapeTapText(value)}`);
+    result.push(`    ${escapeTapText(key)}: ${escapeTapText(diagnosticText(value))}`);
   }
   result.push(`  ...`);
   return result.join("\n");
@@ -179,7 +198,9 @@ export const run = async function* (
  * @param {GeneratorFunction|AsyncGeneratorFunction} test - Yields assertion results.
  * @param {string} [title] - Printed before results when non-empty.
  * @param {Function} [log=console.log] - Sink for output lines.
- * @param {Function} [logError=console.error] - Sink for unformatted TestErrors.
+ * @param {Function} [logError=console.error] - Currently unused: failures
+ *   are formatted as `not ok` lines and sent to `log`. Kept so the
+ *   position of `logVersion` does not change.
  * @param {boolean} [logVersion=true] - Print the `TAP version 13` header.
  * @returns {Promise<boolean>} `true` when no assertion failed. On failure,
  *   sets `process.exitCode = 1` where `process` exists (see comment below).

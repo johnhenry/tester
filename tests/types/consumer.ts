@@ -41,6 +41,22 @@ async function runSuiteNoTitle(): Promise<boolean> {
   });
 }
 
+// `primaryTest` follows the test, with or without a title.
+async function runSecondarySuites(): Promise<boolean[]> {
+  return Promise.all([
+    tester(function* () {
+      yield pass();
+    }, false),
+    tester(
+      "secondary",
+      function* () {
+        yield pass();
+      },
+      false
+    ),
+  ]);
+}
+
 // Async assertions (`throws`, `subtestpass`) resolve to `string | TestError`.
 async function runAsyncAssertions(): Promise<void> {
   const thrown: string | TestError = await throws(() => {
@@ -101,6 +117,7 @@ function runTestError(): void {
 
 void runSuite;
 void runSuiteNoTitle;
+void runSecondarySuites;
 void runAsyncAssertions;
 void runTAPRunner;
 void runUnique;

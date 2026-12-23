@@ -6,7 +6,8 @@ import { print } from "./TAPRunner.mjs";
  * results. It receives a single argument, `plan` — call `plan(n)` at most
  * once to declare the expected number of assertions.
  *
- * May be called as `tester(title, test)` or `tester(test)` (no title).
+ * May be called as `tester(title, test)` or `tester(test)` (no title);
+ * `primaryTest` follows the test in both forms.
  *
  * @param {string|GeneratorFunction|AsyncGeneratorFunction} title - Test
  *   title, or the test itself when called with a single argument.
@@ -20,7 +21,8 @@ import { print } from "./TAPRunner.mjs";
  *   `false`.
  */
 export default (title, test, primaryTest = true) =>
-  test
-    ? print(test, title, undefined, undefined, primaryTest)
-    : print(title, undefined, undefined, undefined, primaryTest);
+  typeof title === "function"
+    ? // tester(test, primaryTest?): the second argument is the header switch.
+      print(title, undefined, undefined, undefined, test ?? primaryTest)
+    : print(test, title, undefined, undefined, primaryTest);
 export * from "./assertions/index.mjs";

@@ -1,4 +1,5 @@
 import TestError from "../testerror.mjs";
+import { safeStringify } from "./safestringify.mjs";
 // https://deno.land/x/cotton@v0.6.3/src/utils/deepequal.ts
 const deepEqual = (a, b) => {
   if (a === b) return true;
@@ -18,11 +19,18 @@ const deepEqual = (a, b) => {
     if (a.constructor === RegExp) {
       return a.source === b.source && a.flags === b.flags;
     }
-    if (a.valueOf !== Object.prototype.valueOf) {
-      return a.valueOf() === b.valueOf();
+    // `typeof` guards: an object with no prototype has neither method.
+    if (
+      typeof a.valueOf === "function" &&
+      a.valueOf !== Object.prototype.valueOf
+    ) {
+      return typeof b.valueOf === "function" && a.valueOf() === b.valueOf();
     }
-    if (a.toString !== Object.prototype.toString) {
-      return a.toString() === b.toString();
+    if (
+      typeof a.toString === "function" &&
+      a.toString !== Object.prototype.toString
+    ) {
+      return typeof b.toString === "function" && a.toString() === b.toString();
     }
 
     keys = Object.keys(a);
@@ -61,7 +69,8 @@ export const DefaultMessage = "should be deep equal";
  * @param {string} [message="should be deep equal"] - Reported on pass or fail.
  * @param {string} [operator="deepequal"] - Operator name in TAP diagnostics.
  * @returns {string|TestError} `message` on pass; a TestError (with
- *   JSON-stringified actual/expected) on failure.
+ *   JSON-stringified actual/expected; BigInt values appear as `"1n"` and
+ *   circular references as `"[Circular]"`) on failure.
  */
 export default (
   actual,
@@ -73,8 +82,8 @@ export default (
     return message;
   }
   return new TestError(message, {
-    actual: JSON.stringify(actual),
-    expected: JSON.stringify(expected),
+    actual: safeStringify(actual),
+    expected: safeStringify(expected),
     operator,
   });
 };
