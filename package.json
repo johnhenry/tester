@@ -1,6 +1,6 @@
 {
   "name": "@johnhenry/tester",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "description": "A context-independent, zero-dependency TAP testing framework inspired by tape. Runs unchanged in Node, Deno, and the browser.",
   "main": "./index.mjs",
   "homepage": "https://opensource.johnhenry.me/tester/",

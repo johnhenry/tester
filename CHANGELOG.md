@@ -9,7 +9,7 @@ as **`@johnhenry/tester`**, restarting its version line at `0.0.0` — a new
 address and era, not a maturity signal. The unscoped `pop-quiz` versions
 remain on npm for existing consumers.
 
-## [Unreleased]
+## [0.1.0] - 2026-12-26
 
 ### Fixed
 
@@ -67,6 +67,15 @@ remain on npm for existing consumers.
   point for the suite. Not part of the published package.
 - `scripts/npm-publish-if-new.mjs`, unused since publishing moved to the
   shared `johnhenry/workflows` workflow. Not part of the published package.
+
+### Upgrading
+
+- `^0.0.1` matches only `0.0.1`; change the range.
+- A `deepdeepequal` test on Sets, or on structures with Sets in them, may now
+  fail where it passed. The old result was wrong; look at the test.
+- If a program reads the diagnostic lines, `actual` and `expected` are JSON
+  for arrays, plain objects, Map and Set.
+- `tester(test, false)` prints no `TAP version 13` line, as documented.
 
 ## [0.0.1] - 2026-09-26
 
