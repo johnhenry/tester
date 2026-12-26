@@ -9,7 +9,7 @@ as **`@johnhenry/tester`**, restarting its version line at `0.0.0` — a new
 address and era, not a maturity signal. The unscoped `pop-quiz` versions
 remain on npm for existing consumers.
 
-## [Unreleased]
+## [0.1.0] - 2026-12-26
 
 ### Fixed
 
@@ -27,8 +27,8 @@ remain on npm for existing consumers.
   after printing the test's source as its title.
 - A failing assertion on an unusual value is now reported as `not ok`
   instead of throwing out of the assertion or out of the run:
-  - `deepequal` on BigInt values or on a circular object (the diagnostics
-    show `"1n"` and `"[Circular]"`);
+  - `deepequal` on BigInt values, or when one of the two values is circular
+    (the diagnostics show `"1n"` and `"[Circular]"`);
   - `deepequal` and `deepdeepequal` on objects with no prototype
     (`Object.create(null)`), which are now compared by their keys;
   - any failure whose diagnostic value cannot be converted to a string,
@@ -67,6 +67,15 @@ remain on npm for existing consumers.
   point for the suite. Not part of the published package.
 - `scripts/npm-publish-if-new.mjs`, unused since publishing moved to the
   shared `johnhenry/workflows` workflow. Not part of the published package.
+
+### Upgrading
+
+- `^0.0.1` matches only `0.0.1`; change the range.
+- A `deepdeepequal` test on Sets, or on structures with Sets in them, may now
+  fail where it passed. The old result was wrong; look at the test.
+- If a program reads the diagnostic lines, `actual` and `expected` are JSON
+  for arrays, plain objects, Map and Set.
+- `tester(test, false)` prints no `TAP version 13` line, as documented.
 
 ## [0.0.1] - 2026-09-26
 
