@@ -27,8 +27,8 @@ remain on npm for existing consumers.
   after printing the test's source as its title.
 - A failing assertion on an unusual value is now reported as `not ok`
   instead of throwing out of the assertion or out of the run:
-  - `deepequal` on BigInt values or on a circular object (the diagnostics
-    show `"1n"` and `"[Circular]"`);
+  - `deepequal` on BigInt values, or when one of the two values is circular
+    (the diagnostics show `"1n"` and `"[Circular]"`);
   - `deepequal` and `deepdeepequal` on objects with no prototype
     (`Object.create(null)`), which are now compared by their keys;
   - any failure whose diagnostic value cannot be converted to a string,
