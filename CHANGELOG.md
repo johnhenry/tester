@@ -9,7 +9,7 @@ as **`@johnhenry/tester`**, restarting its version line at `0.0.0` — a new
 address and era, not a maturity signal. The unscoped `pop-quiz` versions
 remain on npm for existing consumers.
 
-## [0.1.0] - 2026-12-26
+## [0.1.0] - 2026-12-30
 
 ### Fixed
 
