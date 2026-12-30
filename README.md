@@ -6,8 +6,6 @@
 
 Full documentation: [opensource.johnhenry.me/tester](https://opensource.johnhenry.me/tester/)
 
-`@johnhenry/tester@0.0.1`
-
 A context-independent testing framework inspired by [tape](https://github.com/substack/tape).
 
 ## Provenance
@@ -55,7 +53,7 @@ or
 import directly from website:
 
 ```javascript
-import tester from "https://cdn.jsdelivr.net/npm/@johnhenry/tester@0.0.1/index.mjs";
+import tester from "https://cdn.jsdelivr.net/npm/@johnhenry/tester@0.1.0/index.mjs";
 ```
 
 ## TypeScript
